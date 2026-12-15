@@ -57,7 +57,7 @@ Influence: <One short English sentence summarizing the impact>
 ...
 
 Log: <一行中文总结关键变更>
-PMS: <TYPE>-<ID>
+<tracking lines: PMS:, Issue:, or both; see footer rules below>
 Influence: <一句简短的中文影响总结>
 ```
 
@@ -83,12 +83,17 @@ Influence: <一句简短的中文影响总结>
 - This should answer: "What does this commit do in one sentence?"
 
 **Footer (links):** Bug/task links, immediately after Chinese Log (no blank line).
-- Format: `PMS: <TYPE>-<ID>` (e.g. `PMS: BUG-358691`, `PMS: TASK-388139`, `PMS: STORY-123`)
+- Every message MUST contain at least one `PMS:` or `Issue:` line. The output labels are case-sensitive: use exactly `PMS:` and `Issue:`. Include the references supplied by the user or preserved from the original message when amending; include both fields when both kinds of reference exist.
+- If neither kind has a reference, the first footer line MUST be exactly `PMS:` with no value or trailing whitespace, immediately after the Chinese Log and before any other footer fields (e.g. `Log: …` → `PMS:` → `Jira: PROJ-789` → `Influence: …`, each on its own line). Do not add an empty `PMS:` when either kind has a reference.
+- Format: `PMS: <TYPE>-<ID>` (e.g. `PMS: BUG-358691`, `PMS: TASK-388139`, `PMS: STORY-123`). Normalize differently cased input labels to the exact output labels above, including when amending.
 - **URL parsing rules for PMS:**
   - `https://pms.uniontech.com/bug-view-358691.html` → `PMS: BUG-358691`
   - `https://pms.uniontech.com/task-view-388139.html` → `PMS: TASK-388139`
   - `https://pms.uniontech.com/story-view-123.html` → `PMS: STORY-123`
   - Extract TYPE from URL path: `bug-view`, `task-view`, `story-view`, etc.
+- For GitHub issues, use `Issue:` (not `Fixes:`). Accept GitHub issue URLs and shorthand references:
+  - Same repository: `Issue: #183`
+  - Cross-repository: `Issue: owner/repo#183`; keep the qualified form if the current repository cannot be determined.
 - For other systems: `Bug: 12345`, `Jira: PROJ-789`
 - Multiple links: one per line
 - Do NOT write full URLs — use the shorthand format
@@ -96,7 +101,7 @@ Influence: <一句简短的中文影响总结>
 
 **Influence (impact lines):** Summarize the practical impact once in each language.
 - Place the English `Influence` immediately after the English Log
-- Place the Chinese `Influence` immediately after the PMS line; if there is no PMS line, place it after the other footer links
+- Place the Chinese `Influence` immediately after the last tracking line.
 - Keep each line to one sentence, at most 50 characters excluding the `Influence: ` prefix
 - Make the Chinese sentence mirror the English sentence
 - State only the direct user, system, compatibility, or delivery impact
@@ -107,7 +112,7 @@ Influence: <一句简短的中文影响总结>
 When the user asks to amend the last commit message:
 
 1. Read the current message: `git log -1 --format=%B`
-2. Extract existing footer fields (PMS, Bug, Jira, Change-Id, Influence, etc.) — these MUST be preserved
+2. Extract existing footer fields (PMS, Issue, Bug, Jira, Change-Id, Influence, etc.) — these MUST be preserved
 3. Extract existing Log: lines — keep as reference but regenerate if the user provides new hints
 4. Re-analyze the staged changes (if any new ones) using the same token-efficient approach
 5. Generate the new message, carrying over all preserved metadata
@@ -116,6 +121,8 @@ When the user asks to amend the last commit message:
 **Preserved metadata during amend:** Links, Change-Id, PMS IDs, Influence, and any footer fields. These are never lost.
 
 ### 5. Preview and confirm
+
+If the footer uses the empty `PMS:` line, explicitly tell the user outside the commit message that no PMS or GitHub Issue reference was provided and `PMS:` was left blank (e.g., `未提供 PMS 或 GitHub Issue，已将 PMS: 留空。`).
 
 Always show the final commit message to the user before executing. Format it clearly with code fences:
 
@@ -149,9 +156,9 @@ The user may also provide context through the conversation — e.g., they've bee
 - Title line: `type(scope): description` — no trailing period
 - Content bullets: numbered `1. 2. 3.` — one per change
 - Log: plain one-liner, no markup
-- Footer: `PMS: <TYPE>-<ID>` — immediately after Chinese Log with NO blank line
+- Footer: immediately after Chinese Log with NO blank line; at least one `PMS:` or `Issue:` line is required. Follow the footer rules above, including the empty `PMS:` fallback.
 - English Influence: `Influence: <English impact>` — immediately after the English Log
-- Chinese Influence: `Influence: <中文影响>` — immediately after PMS
+- Chinese Influence: `Influence: <中文影响>` — immediately after the last tracking line
 - Each Influence must be one short sentence of at most 50 characters, excluding the prefix
 - Blank line between each major section (title/content/log) except footer
 - The entire message is two blocks (English then Chinese) separated by a blank line
