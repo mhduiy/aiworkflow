@@ -83,7 +83,7 @@ Influence: <一句简短的中文影响总结>
 - This should answer: "What does this commit do in one sentence?"
 
 **Footer (links):** Bug/task links, immediately after Chinese Log (no blank line).
-- Format: `PMS: <TYPE>-<ID>` (e.g. `PMS: BUG-358691`, `PMS: TASK-388139`, `PMS: STORY-123`)
+- Format: `PMS: <TYPE>-<ID>` (e.g. `PMS: BUG-358691`, `PMS: TASK-388139`, `PMS: STORY-123`) or `Issue: <issue-or-PR-ref>` (e.g. `Issue: #827`)
 - **URL parsing rules for PMS:**
   - `https://pms.uniontech.com/bug-view-358691.html` → `PMS: BUG-358691`
   - `https://pms.uniontech.com/task-view-388139.html` → `PMS: TASK-388139`
@@ -92,6 +92,9 @@ Influence: <一句简短的中文影响总结>
 - For other systems: `Bug: 12345`, `Jira: PROJ-789`
 - Multiple links: one per line
 - Do NOT write full URLs — use the shorthand format
+- **Required by linuxdeepin CI:** commits authored with a `uniontech.com` email must have both `Log:` and `Issue:`/`PMS:` trailers in the final footer block; missing either fails the conventional-commits check.
+- If no PMS/task link is provided, do not omit the trailer: use `Issue: #<pr-or-issue>` when available, otherwise ask the user for the PMS ID before committing.
+- Trailers are parsed from the last block by `git interpret-trailers --parse`; keep the Chinese `Log:`/`Issue:`/`Influence:` lines as the final block so all trailers are recognized.
 - When amending, preserve all existing links from the original message
 
 **Influence (impact lines):** Summarize the practical impact once in each language.
@@ -149,9 +152,9 @@ The user may also provide context through the conversation — e.g., they've bee
 - Title line: `type(scope): description` — no trailing period
 - Content bullets: numbered `1. 2. 3.` — one per change
 - Log: plain one-liner, no markup
-- Footer: `PMS: <TYPE>-<ID>` — immediately after Chinese Log with NO blank line
+- Footer: `PMS: <TYPE>-<ID>` or `Issue: <ref>` — immediately after Chinese Log with NO blank line; required for `uniontech.com` commits
 - English Influence: `Influence: <English impact>` — immediately after the English Log
-- Chinese Influence: `Influence: <中文影响>` — immediately after PMS
+- Chinese Influence: `Influence: <中文影响>` — immediately after PMS/Issue
 - Each Influence must be one short sentence of at most 50 characters, excluding the prefix
 - Blank line between each major section (title/content/log) except footer
 - The entire message is two blocks (English then Chinese) separated by a blank line
